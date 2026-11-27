@@ -208,24 +208,82 @@ body.is-locked { overflow: hidden; }
   *, *::before, *::after { transition: none !important; }
 }
 
-/* ---------- Aurora background: soft colour fields that drift slowly ---------- */
-html { background: #FDEBF3; }
+/* ---------- Background gradients and motion (Aurora UI, Motion-Driven) ---------- */
 body { background: transparent; }
+.hero h1 em, .section-head em, .about em { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@property --c1 { syntax: "<color>"; inherits: true; initial-value: #F9A8D4; }
+@property --c2 { syntax: "<color>"; inherits: true; initial-value: #DDD6FE; }
+@property --c3 { syntax: "<color>"; inherits: true; initial-value: #FBCFE8; }
+@property --c4 { syntax: "<color>"; inherits: true; initial-value: #FECDD3; }
+
+:root { --ink: #341A30; --muted: #4C2E48; --accent: #831843; --accent-dark: #5F0F30; --line: #F3D3E6; --ease: cubic-bezier(.22, 1, .36, 1); }
+html { background: #FDF2F8; }
+
+body { transition: --c1 1.6s ease, --c2 1.6s ease, --c3 1.6s ease, --c4 1.6s ease; }
+body[data-mood="services"]     { --c1: #F5D0FE; --c2: #FBCFE8; --c3: #DDD6FE; --c4: #E9D5FF; }
+body[data-mood="about"]        { --c1: #FECDD3; --c2: #FBCFE8; --c3: #FED7AA; --c4: #F9A8D4; }
+body[data-mood="gallery"]      { --c1: #DDD6FE; --c2: #C7D2FE; --c3: #F5D0FE; --c4: #E9D5FF; }
+body[data-mood="team"]         { --c1: #FBCFE8; --c2: #FECDD3; --c3: #E9D5FF; --c4: #F9A8D4; }
+body[data-mood="testimonials"] { --c1: #E9D5FF; --c2: #F5D0FE; --c3: #FBCFE8; --c4: #DDD6FE; }
+body[data-mood="contact"]      { --c1: #F9A8D4; --c2: #DDD6FE; --c3: #FECDD3; --c4: #F5D0FE; }
+
+/* Two mesh layers moving against each other */
+body::before, body::after { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none; }
 body::before {
-  content: ""; position: fixed; inset: -15vmax; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(40% 38% at 18% 20%, #FFB3CC 0%, transparent 100%),
-    radial-gradient(38% 40% at 84% 16%, #A9D4FF 0%, transparent 100%),
-    radial-gradient(45% 42% at 76% 78%, #CDB8FF 0%, transparent 100%),
-    radial-gradient(42% 40% at 20% 82%, #FFC59A 0%, transparent 100%),
-    #FDEBF3;
-  animation: aurora 12s ease-in-out infinite alternate;
+    radial-gradient(42% 40% at 20% 22%, var(--c1) 0%, transparent 100%),
+    radial-gradient(40% 44% at 82% 18%, var(--c2) 0%, transparent 100%),
+    radial-gradient(48% 44% at 74% 80%, var(--c3) 0%, transparent 100%),
+    radial-gradient(44% 42% at 22% 80%, var(--c4) 0%, transparent 100%),
+    #FDF2F8;
+  animation: mesh-a 11s ease-in-out infinite alternate;
 }
-@keyframes aurora { to { transform: translate3d(5vmax, -4vmax, 0) scale(1.08); } }
-.hero h1 em, .section-head em, .about em {
-  background: linear-gradient(90deg, #7A2440, #4B2590);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+body::after {
+  background:
+    radial-gradient(26% 28% at 62% 38%, var(--c1) 0%, transparent 100%),
+    radial-gradient(28% 26% at 34% 62%, var(--c2) 0%, transparent 100%);
+  opacity: .6;
+  animation: mesh-b 9s ease-in-out infinite alternate;
 }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+@keyframes mesh-a { to { transform: translate3d(6vmax, -4vmax, 0) rotate(6deg) scale(1.08); } }
+@keyframes mesh-b { to { transform: translate3d(-9vmax, 6vmax, 0) rotate(-10deg) scale(1.15); } }
+
+/* Surfaces pick up the page colour; no blur */
+.tint { background: transparent; }
+.card, .bar { background-color: rgb(255 255 255 / .82); border-color: rgb(255 255 255 / .9); }
+.help, .info { background: linear-gradient(150deg, rgb(255 255 255 / .9), rgb(251 207 232 / .75)); }
+.frame { background: linear-gradient(145deg, #FFF, #FBCFE8 50%, #DDD6FE); }
+.pill, .tag, .avatar { background: linear-gradient(120deg, #FCE7F3, #EDE9FE); }
+
+/* Matching gradient on buttons and headline emphasis */
+.btn:not(.btn-ghost) { border: 0; background: linear-gradient(100deg, #9D174D, #6D28D9 50%, #9D174D) 0 0 / 200% 100%; transition: background-position .6s var(--ease), transform .35s var(--ease), box-shadow .35s var(--ease); }
+.btn:not(.btn-ghost):hover { background-position: 100% 0; box-shadow: 0 12px 28px rgb(109 40 217 / .28); }
+.btn-ghost { border-color: #D9A7C7; transition: background-color .35s var(--ease), transform .35s var(--ease); }
+.hero h1 em, .section-head em, .about em { background-image: linear-gradient(90deg, #9D174D, #5B21B6, #9D174D); background-size: 200% 100%; animation: sheen 8s ease-in-out infinite alternate; }
+@keyframes sheen { to { background-position: 100% 0; } }
+
+/* Smooth transitions */
+[data-reveal] { transition: opacity .9s var(--ease), transform .9s var(--ease); }
+[data-reveal].pre { transform: translateY(32px) scale(.98); }
+.service, .person, .review { transition: opacity .9s var(--ease), transform .45s var(--ease), box-shadow .45s var(--ease); }
+@media (hover: hover) {
+  .service:not(.pre):hover, .person:not(.pre):hover, .review:not(.pre):hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgb(131 24 67 / .16); }
+}
+.gallery img { transition: transform .7s var(--ease); }
+.nav a:not(.btn) { background: linear-gradient(90deg, #9D174D, #6D28D9) 0 100% / 0 2px no-repeat; transition: background-size .35s var(--ease), color .35s; }
+.nav a:not(.btn):hover, .nav a:not(.btn)[aria-current] { background-size: 100% 2px; }
+
+/* Scroll-linked effects, only where the browser supports them */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress { position: fixed; top: 0; left: 0; z-index: 60; width: 100%; height: 3px; background: linear-gradient(90deg, #EC4899, #8B5CF6); transform-origin: 0 50%; animation: grow linear both; animation-timeline: scroll(); }
+    .hero-photo { animation: drift linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+  }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes drift { to { transform: translateY(3rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .hero h1 em, .section-head em, .about em { animation: none; }
+}
 @media (forced-colors: active) { .hero h1 em, .section-head em, .about em { background: none; color: inherit; } }

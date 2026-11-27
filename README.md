@@ -17,3 +17,4 @@ Design source of truth: `design-system/MASTER.md`. Photo sources: `PHOTO-CREDITS
 - Testimonials (sample text) and the "Demonstration content" footer line
 - Photography (stock, max 1024px wide)
 - All bracketed fields in `impressum.html` and `datenschutz.html`; have both reviewed
+
